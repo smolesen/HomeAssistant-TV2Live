@@ -127,6 +127,19 @@ adb shell cmd package resolve-activity -a android.intent.action.VIEW \
 # → name=dk.tv2.tv2playtv.pdl.main.PdlMainActivity, packageName=dk.tv2.tv2playtv
 ```
 
+If a web browser is installed on the TV (the Google TV Streamer can have one),
+this shows `com.android.internal.app.ResolverActivity` (Android's app chooser)
+instead. That is fine when the domain is under `Enabled:` above and the app is
+listed by:
+
+```sh
+adb shell cmd package query-activities --brief -a android.intent.action.VIEW \
+  -c android.intent.category.BROWSABLE -d 'http://tv2play.dk/start'
+```
+
+A link sent from Home Assistant then still opens the approved app directly.
+Confirm it in Step 5.
+
 The approval is stored on the TV and survives restarts. It is lost if the app is
 uninstalled or its data is cleared. Then repeat Steps 1, 2 and 4.
 

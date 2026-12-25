@@ -101,14 +101,39 @@ Write-Host "`nApproving $Domain for $Package ..." -ForegroundColor Cyan
 Invoke-TvShell "pm set-app-links-user-selection --user 0 --package $Package true $Domain" | Out-Null
 
 Write-Host "`nAfter:" -ForegroundColor Cyan
-Invoke-TvShell "pm get-app-links --user 0 $Package"
+$after = Invoke-TvShell "pm get-app-links --user 0 $Package"
+$after
 
-$resolved = Invoke-TvShell "cmd package resolve-activity -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '$Link'"
-if ($resolved -match "packageName=$([regex]::Escape($Package))") {
+# Is the domain listed under "Enabled:" in the selection state?
+$section = ''
+$approved = $false
+foreach ($line in $after) {
+    $text = $line.Trim()
+    if ($text -match ':$') { $section = $text; continue }
+    if ($section -eq 'Enabled:' -and $text -eq $Domain) { $approved = $true }
+}
+
+$intent = "-a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '$Link'"
+$resolved = Invoke-TvShell "cmd package resolve-activity --brief $intent"
+$handlers = Invoke-TvShell "cmd package query-activities --brief $intent"
+$pkg = [regex]::Escape($Package)
+$handlesLink = [bool]($handlers | Where-Object { $_ -match "^\s*$pkg/" })
+$done = "Test it in Home Assistant with remote.turn_on (activity: $Link), then turn off USB and Wireless debugging on the TV."
+
+if ($resolved | Where-Object { $_ -match "^\s*$pkg/" }) {
     Write-Host "`nOK: $Link now opens $Package." -ForegroundColor Green
-    Write-Host "Test it in Home Assistant with remote.turn_on (activity: $Link), then turn off USB and Wireless debugging on the TV." -ForegroundColor Green
+    Write-Host $done -ForegroundColor Green
+} elseif ($approved -and $handlesLink) {
+    # A web browser installed on the TV also handles http/https links. The
+    # command-line check then shows Android's chooser, but a link sent from
+    # Home Assistant opens the approved app directly.
+    Write-Host "`nOK: $Domain is approved for $Package, and $Link matches the app." -ForegroundColor Green
+    Write-Host "A web browser on this TV also handles web links, so this check cannot confirm which app opens; the approved app should." -ForegroundColor Yellow
+    Write-Host $done -ForegroundColor Green
 } else {
-    Write-Warning "$Link does not resolve to $Package. Check that -Domain and -Link match the app's filter (run with -ListLinks)."
-    $resolved
+    if (-not $approved) { Write-Warning "$Domain is not approved for $Package." }
+    if (-not $handlesLink) { Write-Warning "$Package does not handle $Link." }
+    Write-Warning "Check that -Domain and -Link match the app's filter (run with -ListLinks). Apps that can open the link:"
+    $handlers
     exit 1
 }

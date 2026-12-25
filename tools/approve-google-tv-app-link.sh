@@ -44,12 +44,34 @@ fi
 
 echo "Before:"; tv "pm get-app-links --user 0 $PACKAGE"
 tv "pm set-app-links-user-selection --user 0 --package $PACKAGE true $DOMAIN"
-echo "After:";  tv "pm get-app-links --user 0 $PACKAGE"
+AFTER=$(tv "pm get-app-links --user 0 $PACKAGE")
+echo "After:"; printf '%s\n' "$AFTER"
 
-if tv "cmd package resolve-activity -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '$LINK'" \
-   | grep -q "packageName=$PACKAGE"; then
-  echo "OK: $LINK now opens $PACKAGE. Turn off USB and Wireless debugging on the TV."
+# Is the domain listed under "Enabled:" in the selection state?
+APPROVED=$(printf '%s\n' "$AFTER" | tr -d '\r' | awk -v d="$DOMAIN" '
+  { gsub(/^[ \t]+|[ \t]+$/, "") }
+  /:$/ { section = $0; next }
+  section == "Enabled:" && $0 == d { found = 1 }
+  END { print found ? "yes" : "no" }')
+
+INTENT="-a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '$LINK'"
+RESOLVED=$(tv "cmd package resolve-activity --brief $INTENT" | tr -d '\r')
+HANDLERS=$(tv "cmd package query-activities --brief $INTENT" | tr -d '\r')
+DONE="Test it in Home Assistant with remote.turn_on (activity: $LINK), then turn off USB and Wireless debugging on the TV."
+
+if printf '%s\n' "$RESOLVED" | grep -q "^[[:space:]]*$PACKAGE/"; then
+  echo "OK: $LINK now opens $PACKAGE."
+  echo "$DONE"
+elif [ "$APPROVED" = yes ] && printf '%s\n' "$HANDLERS" | grep -q "^[[:space:]]*$PACKAGE/"; then
+  # A web browser installed on the TV also handles http/https links. The
+  # command-line check then shows Android's chooser, but a link sent from
+  # Home Assistant opens the approved app directly.
+  echo "OK: $DOMAIN is approved for $PACKAGE, and $LINK matches the app."
+  echo "A web browser on this TV also handles web links, so this check cannot confirm which app opens; the approved app should."
+  echo "$DONE"
 else
-  echo "$LINK does not resolve to $PACKAGE - check DOMAIN and LINK against the app's filter (--list)." >&2
+  [ "$APPROVED" = yes ] || echo "$DOMAIN is not approved for $PACKAGE." >&2
+  echo "Check DOMAIN and LINK against the app's filter (--list). Apps that can open the link:" >&2
+  printf '%s\n' "$HANDLERS" >&2
   exit 1
 fi
