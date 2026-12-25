@@ -104,6 +104,36 @@ Add script → Edit in YAML**, paste
 or [`homeassistant/scripts/tv2news.yaml`](homeassistant/scripts/tv2news.yaml)
 (TV 2 News), and replace `remote.your_google_tv` with your remote entity.
 
+## Voice control with Google Assistant
+
+Google Assistant shows Home Assistant scripts as scenes, so once a script is
+exposed you can say *"Hey Google, activate TV2Live"*. The script's name is
+what you say.
+
+- **Home Assistant Cloud (Nabu Casa):** go to **Settings → Voice assistants →
+  Expose**, and expose the script to Google Assistant.
+- **Manual `google_assistant:` integration (YAML):** scripts are exposed by
+  default, unless your config sets `expose_by_default: false` or leaves `script`
+  out of `exposed_domains`. If it does, add the script under `entity_config`:
+
+  ```yaml
+  google_assistant:
+    # ...your existing settings...
+    entity_config:
+      script.tv2live:
+        expose: true
+        name: TV2Live
+        aliases:
+          - TV 2 live
+  ```
+
+  Then check the configuration and run the **Google Assistant: Reload** action.
+
+Either way, finish by saying *"Hey Google, sync my devices"*, or by running the
+`google_assistant.request_sync` action. The script should then appear in the
+Google Home app. If Google mishears the name, add an alias that is easier to
+say.
+
 ## How it works
 
 1. `remote.turn_on`, then wait 10 s. This turns on the Google TV, and the TV
