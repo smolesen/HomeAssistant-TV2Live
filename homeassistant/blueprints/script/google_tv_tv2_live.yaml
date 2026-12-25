@@ -1,18 +1,18 @@
 blueprint:
-  name: Google TV - open TV 2 Play live
+  name: Google TV - open a TV 2 Play live channel
   description: >-
     Turns on a Google TV device (and the TV via HDMI-CEC), opens TV 2 Play with
-    an approved app link and starts the TV 2 live channel. Uses only the
-    Android TV Remote integration, so it works on Wi-Fi and Ethernet without
-    ADB.
+    an approved app link and starts a live channel (TV 2, TV 2 News, ...). Uses
+    only the Android TV Remote integration, so it works on Wi-Fi and Ethernet
+    without ADB.
 
 
     One-time prerequisite: the app-link domain must be approved for the app on
     the device (see the project's README, "One-time setup").
 
 
-    The button sequence (OK, Left, Down, OK, OK) works whether or not TV 2 Play
-    shows its profile picker.
+    The button sequence (OK, Left, Down, OK, Right x channel position, OK)
+    works whether or not TV 2 Play shows its profile picker.
   domain: script
   author: smolesen
   source_url: https://github.com/smolesen/HomeAssistant-TV2Live/blob/main/homeassistant/blueprints/script/google_tv_tv2_live.yaml
@@ -27,6 +27,18 @@ blueprint:
           filter:
             - integration: androidtv_remote
               domain: remote
+    channel_position:
+      name: Channel position
+      description: >-
+        Position of the channel in the Live TV row, counted from the left:
+        0 = TV 2, 1 = TV 2 News. The script presses Right this many times
+        before OK.
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 15
+          mode: box
     app_link:
       name: App link
       description: >-
@@ -119,7 +131,18 @@ sequence:
       delay_secs: 1
   - delay:
       seconds: !input live_tv_delay
-  - alias: Start TV 2 (OK)
+  - alias: Move right to the chosen channel (0 = TV 2, 1 = TV 2 News)
+    repeat:
+      count: !input channel_position
+      sequence:
+        - action: remote.send_command
+          target:
+            entity_id: !input remote_entity
+          data:
+            command: DPAD_RIGHT
+        - delay:
+            seconds: 1
+  - alias: Start the channel (OK)
     action: remote.send_command
     target:
       entity_id: !input remote_entity

@@ -269,3 +269,4 @@ The TV can now go back to Ethernet. The script doesn't use ADB.
 | Domain to approve | `tv2play.dk` |
 | Screens | `.profile.ProfileActivity` (profile picker), `.pdl.main.PdlMainActivity` (front page), `.live.play.LivePlaybackActivity` (live player) |
 | Front page menu, top to bottom | Min side, Søg, **Forside** (default focus), Live TV, Kategorier |
+| Live TV channel row, left to right | **TV 2** (default focus), TV 2 News, ... (Right once + OK = TV 2 News) |

@@ -1,8 +1,8 @@
 # HomeAssistant-TV2Live
 
-Start **TV 2 live** on a **Google TV** device (Chromecast with Google TV and
-similar) from Home Assistant in one action. The script turns on the TV, opens
-the **TV 2 Play** app and starts the TV 2 channel.
+Start **TV 2** or **TV 2 News** live on a **Google TV** device (Chromecast with
+Google TV and similar) from Home Assistant in one action. The script turns on
+the TV, opens the **TV 2 Play** app and starts the chosen live channel.
 
 The script uses only Home Assistant's built-in **Android TV Remote**
 integration. Day to day there's no ADB and no extra app on the TV, and it works
@@ -31,8 +31,9 @@ opens TV 2 Play through the normal remote integration.
 
 | Path | What it is |
 |---|---|
-| [`homeassistant/blueprints/script/google_tv_tv2_live.yaml`](homeassistant/blueprints/script/google_tv_tv2_live.yaml) | Script blueprint: choose your remote entity, adjust delays |
-| [`homeassistant/scripts/tv2live.yaml`](homeassistant/scripts/tv2live.yaml) | The same script as plain YAML |
+| [`homeassistant/blueprints/script/google_tv_tv2_live.yaml`](homeassistant/blueprints/script/google_tv_tv2_live.yaml) | Script blueprint: choose your remote entity and channel, adjust delays |
+| [`homeassistant/scripts/tv2live.yaml`](homeassistant/scripts/tv2live.yaml) | Plain YAML script for TV 2 |
+| [`homeassistant/scripts/tv2news.yaml`](homeassistant/scripts/tv2news.yaml) | Plain YAML script for TV 2 News |
 | [`tools/Approve-GoogleTvAppLink.ps1`](tools/Approve-GoogleTvAppLink.ps1) | One-time setup helper (Windows / PowerShell) |
 | [`tools/approve-google-tv-app-link.sh`](tools/approve-google-tv-app-link.sh) | One-time setup helper (macOS / Linux) |
 | [`docs/google-tv-app-launch-guide.md`](docs/google-tv-app-launch-guide.md) | Full guide: background, manual steps, adapting to other apps, troubleshooting |
@@ -92,13 +93,16 @@ and paste:
 https://github.com/smolesen/HomeAssistant-TV2Live/blob/main/homeassistant/blueprints/script/google_tv_tv2_live.yaml
 ```
 
-Then open **Google TV - open TV 2 Play live → Create script** and choose your
-Google TV remote entity. Needs Home Assistant 2024.8 or newer.
+Then open **Google TV - open a TV 2 Play live channel → Create script**, choose
+your Google TV remote entity and set **Channel position**: `0` for TV 2, `1` for
+TV 2 News. Create one script per channel you want. Needs Home Assistant 2024.8
+or newer.
 
 **Option B: plain script.** Go to **Settings → Automations & scenes → Scripts →
 Add script → Edit in YAML**, paste
-[`homeassistant/scripts/tv2live.yaml`](homeassistant/scripts/tv2live.yaml),
-and replace `remote.your_google_tv` with your remote entity.
+[`homeassistant/scripts/tv2live.yaml`](homeassistant/scripts/tv2live.yaml) (TV 2)
+or [`homeassistant/scripts/tv2news.yaml`](homeassistant/scripts/tv2news.yaml)
+(TV 2 News), and replace `remote.your_google_tv` with your remote entity.
 
 ## How it works
 
@@ -111,7 +115,9 @@ and replace `remote.your_google_tv` with your remote entity.
    OK moves focus into the banner.
 4. **Left**. This puts focus back on *Forside* in the menu. It does nothing after
    a profile pick.
-5. **Down + OK** opens *Live TV*. **OK** then starts the first channel, TV 2.
+5. **Down + OK** opens *Live TV*, with focus on the first channel, TV 2.
+6. **Right** × channel position (none for TV 2, once for TV 2 News), then **OK**
+   starts the channel.
 
 Tested on a Chromecast with Google TV HD (Android TV 14), with TV 2 Play in
 three starting states: closed, open on the front page, and left from live
