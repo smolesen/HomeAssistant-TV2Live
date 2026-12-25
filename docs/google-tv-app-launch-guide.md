@@ -48,9 +48,11 @@ the app reliably, and ADB can be turned off again.
 
 ## Step 1: Turn on debugging on the TV
 
-1. **Settings → System → About**: select **Android TV OS build** 7 times until it
+1. Connect the TV to **Wi‑Fi**, on the same network as the PC. Unplug the
+   Ethernet cable if there is one. Wireless debugging only works over Wi‑Fi.
+2. **Settings → System → About**: select **Android TV OS build** 7 times until it
    says you are a developer.
-2. **Settings → System → Developer options**:
+3. **Settings → System → Developer options**:
    - turn on **USB debugging**
    - turn on **Wireless debugging** (only possible on Wi‑Fi)
 

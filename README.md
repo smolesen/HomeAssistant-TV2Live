@@ -52,13 +52,16 @@ opens TV 2 Play through the normal remote integration.
 
 ## One-time setup (approve the link)
 
-1. On the TV, go to **Settings → System → About** and select
+1. **Connect the Google TV to Wi‑Fi**, on the same network as the PC. If it
+   uses an Ethernet adapter, unplug the cable for now. Wireless debugging only
+   works over Wi‑Fi and switches itself off on Ethernet.
+2. On the TV, go to **Settings → System → About** and select
    **Android TV OS build** 7 times to enable Developer options.
-2. In **Settings → System → Developer options**, turn on **USB debugging** and
+3. In **Settings → System → Developer options**, turn on **USB debugging** and
    **Wireless debugging**.
-3. Open **Wireless debugging**. Note the *IP address and port*, then open
+4. Open **Wireless debugging**. Note the *IP address and port*, then open
    **Pair device with pairing code**.
-4. On the PC, run (with the two `IP:port` values from the TV):
+5. On the PC, run (with the two `IP:port` values from the TV):
 
    ```powershell
    .\tools\Approve-GoogleTvAppLink.ps1 -PairAddress <IP:pairing-port> -Device <IP:port>
@@ -69,8 +72,9 @@ opens TV 2 Play through the normal remote integration.
 
    macOS/Linux: run `adb pair <IP:pairing-port>`, then
    `./tools/approve-google-tv-app-link.sh <IP:port>`.
-5. Turn **USB debugging** and **Wireless debugging** off again. The approval
-   stays, and the TV can go back to Ethernet.
+6. Turn **USB debugging** and **Wireless debugging** off again. The approval
+   stays, and the TV can go back to Ethernet. Plug the cable back in if you
+   unplugged it.
 
 The approval survives restarts. It is lost if TV 2 Play is uninstalled or its data is
 cleared. Then repeat the setup.
