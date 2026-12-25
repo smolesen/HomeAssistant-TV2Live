@@ -1,0 +1,9 @@
+# Android platform-tools downloaded locally
+platform-tools/
+*.apk
+
+# Editor / OS clutter
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

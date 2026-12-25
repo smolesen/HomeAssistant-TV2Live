@@ -1,0 +1,58 @@
+# Plain (non-blueprint) version of the TV2Live script.
+# Paste into Settings -> Automations & scenes -> Scripts -> Add script -> Edit in YAML,
+# and replace remote.your_google_tv with your Android TV Remote entity.
+alias: TV2Live
+description: >-
+  Turns on the Google TV and opens TV 2 live. Uses only Android TV Remote
+  (works on Wi-Fi and Ethernet). Needs tv2play.dk approved for TV 2 Play on
+  the device.
+mode: single
+sequence:
+  - alias: Turn on Google TV (and the TV via HDMI-CEC)
+    action: remote.turn_on
+    target:
+      entity_id: remote.your_google_tv
+  - delay:
+      seconds: 10
+  - alias: Open TV 2 Play (front page)
+    action: remote.turn_on
+    target:
+      entity_id: remote.your_google_tv
+    data:
+      activity: http://tv2play.dk/start
+  - alias: Wait for the profile picker or front page to load
+    delay:
+      seconds: 12
+  - alias: "OK: picks the profile if shown (otherwise moves focus into the front page)"
+    action: remote.send_command
+    target:
+      entity_id: remote.your_google_tv
+    data:
+      command: DPAD_CENTER
+  - delay:
+      seconds: 6
+  - alias: "Left: focus back on the menu (Forside)"
+    action: remote.send_command
+    target:
+      entity_id: remote.your_google_tv
+    data:
+      command: DPAD_LEFT
+  - delay:
+      seconds: 1
+  - alias: Choose Live TV in the menu (down + OK)
+    action: remote.send_command
+    target:
+      entity_id: remote.your_google_tv
+    data:
+      command:
+        - DPAD_DOWN
+        - DPAD_CENTER
+      delay_secs: 1
+  - delay:
+      seconds: 5
+  - alias: Start TV 2 (OK)
+    action: remote.send_command
+    target:
+      entity_id: remote.your_google_tv
+    data:
+      command: DPAD_CENTER

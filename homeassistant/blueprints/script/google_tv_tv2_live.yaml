@@ -1,0 +1,127 @@
+blueprint:
+  name: Google TV - open TV 2 Play live
+  description: >-
+    Turns on a Google TV device (and the TV via HDMI-CEC), opens TV 2 Play with
+    an approved app link and starts the TV 2 live channel. Uses only the
+    Android TV Remote integration, so it works on Wi-Fi and Ethernet without
+    ADB.
+
+
+    One-time prerequisite: the app-link domain must be approved for the app on
+    the device (see the project's README, "One-time setup").
+
+
+    The button sequence (OK, Left, Down, OK, OK) works whether or not TV 2 Play
+    shows its profile picker.
+  domain: script
+  author: smolesen
+  source_url: https://github.com/smolesen/HomeAssistant-TV2Live/blob/main/homeassistant/blueprints/script/google_tv_tv2_live.yaml
+  homeassistant:
+    min_version: 2024.8.0
+  input:
+    remote_entity:
+      name: Google TV remote
+      description: The remote entity from the Android TV Remote integration.
+      selector:
+        entity:
+          filter:
+            - integration: androidtv_remote
+              domain: remote
+    app_link:
+      name: App link
+      description: >-
+        A web link the app declares and that has been approved for it on the
+        device.
+      default: http://tv2play.dk/start
+      selector:
+        text:
+    power_on_delay:
+      name: Wait after turning on
+      description: Seconds to wait after turning on the Google TV.
+      default: 10
+      selector:
+        number:
+          min: 0
+          max: 60
+          unit_of_measurement: s
+    app_load_delay:
+      name: Wait for the app to load
+      description: >-
+        Seconds to wait after opening the app, before pressing OK. Must be long
+        enough for the profile picker to appear on a cold start.
+      default: 12
+      selector:
+        number:
+          min: 3
+          max: 60
+          unit_of_measurement: s
+    front_page_delay:
+      name: Wait for the front page
+      description: Seconds to wait after the profile OK for the front page to load.
+      default: 6
+      selector:
+        number:
+          min: 1
+          max: 30
+          unit_of_measurement: s
+    live_tv_delay:
+      name: Wait for Live TV
+      description: Seconds to wait after opening Live TV before starting the channel.
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 30
+          unit_of_measurement: s
+
+mode: single
+
+sequence:
+  - alias: Turn on Google TV (and the TV via HDMI-CEC)
+    action: remote.turn_on
+    target:
+      entity_id: !input remote_entity
+  - delay:
+      seconds: !input power_on_delay
+  - alias: Open the app with the approved link
+    action: remote.turn_on
+    target:
+      entity_id: !input remote_entity
+    data:
+      activity: !input app_link
+  - alias: Wait for the profile picker or front page
+    delay:
+      seconds: !input app_load_delay
+  - alias: "OK: picks the profile if shown (otherwise moves focus into the front page)"
+    action: remote.send_command
+    target:
+      entity_id: !input remote_entity
+    data:
+      command: DPAD_CENTER
+  - delay:
+      seconds: !input front_page_delay
+  - alias: "Left: focus back on the menu (Forside)"
+    action: remote.send_command
+    target:
+      entity_id: !input remote_entity
+    data:
+      command: DPAD_LEFT
+  - delay:
+      seconds: 1
+  - alias: Choose Live TV in the menu (down + OK)
+    action: remote.send_command
+    target:
+      entity_id: !input remote_entity
+    data:
+      command:
+        - DPAD_DOWN
+        - DPAD_CENTER
+      delay_secs: 1
+  - delay:
+      seconds: !input live_tv_delay
+  - alias: Start TV 2 (OK)
+    action: remote.send_command
+    target:
+      entity_id: !input remote_entity
+    data:
+      command: DPAD_CENTER
